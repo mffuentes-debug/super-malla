@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Malla Curricular Enfermería – FUCS</title>
+
+<style>
+body{
+  font-family: "Segoe UI", sans-serif;
+  background: linear-gradient(180deg,#fff0f6,#ffe4ee);
+  margin:0;
+  padding:20px;
+  color:#5a2a3c;
+}
+
+h1{
+  text-align:center;
+  color:#b03060;
+  margin-bottom:8px;
+}
+
+p{
+  text-align:center;
+  font-size:14px;
+  color:#7a4a5c;
+}
+
+.malla{
+  display:grid;
+  grid-template-columns: repeat(auto-fit,minmax(280px,1fr));
+  gap:20px;
+  margin-top:30px;
+}
+
+.semestre{
+  background:#ffe1ec;
+  border-radius:18px;
+  padding:15px;
+  box-shadow:0 8px 20px rgba(176,48,96,.18);
+}
+
+.semestre h2{
+  text-align:center;
+  color:#b03060;
+  margin-bottom:12px;
+}
+
+.materia{
+  background:#ffc1d9;
+  border-radius:12px;
+  padding:10px;
+  margin:8px 0;
+  cursor:pointer;
+  transition:.25s;
+  font-size:13px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.materia:hover{
+  background:#ff9fc7;
+}
+
+.materia.aprobada{
+  background:#b03060;
+  color:white;
+  text-decoration:line-through;
+}
+
+.materia.bloqueada{
+  background:#e6e6e6;
+  color:#888;
+  cursor:not-allowed;
+}
+
+.creditos{
+  font-size:12px;
+  opacity:.8;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Malla Curricular – Enfermería FUCS</h1>
+<p>Haz clic para aprobar una materia. Cada semestre se desbloquea al completar el anterior.</p>
+
+<div class="malla" id="malla"></div>
+
+<script>
+const semestres = [
+  {
+    nombre:"Primer Semestre",
+    materias:[
+      ["Cuidado a la persona y familia en el entorno comunitario",6],
+      ["Morfología",3],
+      ["Biología",3],
+      ["Metrología",2],
+      ["Historia y fundamentos teóricos de Enfermería",2],
+      ["Cátedra FUCS I",2],
+      ["Inglés I",2],
+      ["Informática",1],
+      ["Electiva",1]
+    ]
+  },
+  {
+    nombre:"Segundo Semestre",
+    materias:[
+      ["Fundamentos del cuidado de Enfermería y Gerontología",8],
+      ["Microbiología",3],
+      ["Bioquímica",3],
+      ["Fisiología",3],
+      ["Psicología general",2],
+      ["Inglés II",2],
+      ["Electiva",1]
+    ]
+  },
+  {
+    nombre:"Tercer Semestre",
+    materias:[
+      ["Cuidado de Enfermería a la persona adulta I",9],
+      ["Farmacología I",2],
+      ["Semiología",3],
+      ["Psicología del desarrollo",2],
+      ["Cátedra FUCS II",2],
+      ["Antropología y cultura",2],
+      ["Inglés III",2]
+    ]
+  },
+  {
+    nombre:"Cuarto Semestre",
+    materias:[
+      ["Cuidado de Enfermería a la persona adulta II",7],
+      ["Cuidado en salud mental y psiquiatría",7],
+      ["Farmacología II",1],
+      ["Ética",2],
+      ["Metodología de la Investigación cuantitativa",2],
+      ["Inglés IV",2],
+      ["Electiva",1]
+    ]
+  },
+  {
+    nombre:"Quinto Semestre",
+    materias:[
+      ["Cuidado de Enfermería en situaciones críticas",13],
+      ["Farmacología III",1],
+      ["Bioética",2],
+      ["Metodología de investigación cualitativa",2],
+      ["Salud pública",2],
+      ["Administración del cuidado de enfermería",2]
+    ]
+  },
+  {
+    nombre:"Sexto Semestre",
+    materias:[
+      ["Cuidado de enfermería a la mujer, niño y familia",12],
+      ["Cátedra FUCS III",2],
+      ["Farmacología IV",1],
+      ["Proyecto de grado I",1],
+      ["Investigación aplicada",2],
+      ["Electiva de profundización competencias específicas",2],
+      ["Electiva de profundización",2]
+    ]
+  },
+  {
+    nombre:"Séptimo Semestre",
+    materias:[
+      ["Cuidado de Enfermería al niño y adolescente",12],
+      ["Programas de educación en Enfermería",6],
+      ["Farmacología V",1],
+      ["Proyecto de grado II",2],
+      ["Electiva",1]
+    ]
+  },
+  {
+    nombre:"Octavo Semestre",
+    materias:[
+      ["Gestión del cuidado de Enfermería y de los Servicios de Salud",20],
+      ["Electiva",2]
+    ]
+  }
+];
+
+let estado = JSON.parse(localStorage.getItem("estadoMallaFUCS")) || {};
+
+const contenedor = document.getElementById("malla");
+
+function semestreAprobado(index){
+  if(index===0) return true;
+  return semestres[index-1].materias.every(m=>estado[m[0]]);
+}
+
+function render(){
+  contenedor.innerHTML="";
+  semestres.forEach((sem,i)=>{
+    const div=document.createElement("div");
+    div.className="semestre";
+    div.innerHTML=`<h2>${sem.nombre}</h2>`;
+
+    sem.materias.forEach(m=>{
+      const nombre=m[0], cred=m[1];
+      const el=document.createElement("div");
+      el.className="materia";
+      el.innerHTML=`<span>${nombre}</span><span class="creditos">${cred} cr</span>`;
+
+      if(!semestreAprobado(i) && !estado[nombre]){
+        el.classList.add("bloqueada");
+      }else if(estado[nombre]){
+        el.classList.add("aprobada");
+      }
+
+      el.onclick=()=>{
+        if(el.classList.contains("bloqueada")) return;
+        estado[nombre]=!estado[nombre];
+        localStorage.setItem("estadoMallaFUCS",JSON.stringify(estado));
+        render();
+      };
+
+      div.appendChild(el);
+    });
+
+    contenedor.appendChild(div);
+  });
+}
+
+render();
+</script>
+
+</body>
+</html>
